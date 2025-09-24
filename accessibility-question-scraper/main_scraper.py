@@ -1,45 +1,47 @@
 import json
-from scraping.reddit_scraper import scrape_reddit
-from scraping.stack_scraper import scrape_stackoverflow
-from scraping.quora_scraper import scrape_quora  # new Quora scraper
+from scrape_questions import scrape_reddit, scrape_stackoverflow, scrape_ux_stackexchange
 
-def main():
+def main(return_results=False):
     results = []
 
-    # Collect from Reddit
-    try:
-        reddit_qs = scrape_reddit()
-        results.extend(reddit_qs)
-    except Exception as e:
-        print(f"Error scraping Reddit: {e}")
+    # scrape Reddit
+    try: 
+        reddit_results = scrape_reddit()
+        for title, url in reddit_results:
+            results.append({
+                "title": title,
+                "url": url,
+                "author": "unknown",
+                "source": "reddit"
+            })
+    except: pass
 
-    # Collect from StackOverflow
-    try:
-        stack_qs = scrape_stackoverflow()
-        results.extend(stack_qs)
-    except Exception as e:
-        print(f"Error scraping StackOverflow: {e}")
+    # scrape StackOverflow
+    try: 
+        stack_results = scrape_stackoverflow()
+        for title, url in stack_results:
+            results.append({
+                "title": title,
+                "url": url,
+                "author": "unknown",
+                "source": "stackoverflow"
+            })
+    except: pass
 
-    # Collect from Quora
-    try:
-        quora_qs = scrape_quora()
-        results.extend(quora_qs)
-    except Exception as e:
-        print(f"Error scraping Quora: {e}")
+    # scrape UX Stack Exchange
+    try: 
+        ux_results = scrape_ux_stackexchange()
+        for title, url in ux_results:
+            results.append({
+                "title": title,
+                "url": url,
+                "author": "unknown",
+                "source": "ux_stackexchange"
+            })
+    except: pass
 
-    # Ensure results is list of dicts
-    output = [
-        {
-            "title": q.get("title", ""),
-            "url": q.get("url", ""),
-            "author": q.get("author", "unknown"),
-            "source": q.get("source", "")  # optional field to identify site
-        }
-        for q in results
-    ]
-
-    # Print JSON for n8n
-    print(json.dumps(output, indent=2))
+    if return_results: return results
+    print(json.dumps(results, indent=2))
 
 if __name__ == "__main__":
     main()
